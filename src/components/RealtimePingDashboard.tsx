@@ -141,6 +141,7 @@ export type RealtimePingDashboardProps = UseRealtimePingMetricsOptions & {
   className?: string;
   theme?: "dark" | "light";
   visibleModelLimit?: number;
+  tableModelLimit?: number;
   chartPointLimit?: number;
 };
 
@@ -375,6 +376,7 @@ export function RealtimePingDashboard({
   className,
   theme = "dark",
   visibleModelLimit = 10,
+  tableModelLimit = 20,
   chartPointLimit = DEFAULT_CHART_POINT_LIMIT,
 }: RealtimePingDashboardProps) {
   const {
@@ -417,8 +419,8 @@ export function RealtimePingDashboard({
             right.attempts - left.attempts ||
             left.model.localeCompare(right.model),
         )
-        .slice(0, visibleModelLimit),
-    [latest, visibleModelLimit],
+        .slice(0, tableModelLimit),
+    [latest, tableModelLimit],
   );
   const chartHistory = useMemo(
     () => compressSnapshots(history, chartPointLimit),
@@ -709,7 +711,14 @@ export function RealtimePingDashboard({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={topModels}>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="shortModel" interval={0} tickMargin={10} />
+              <XAxis
+                dataKey="shortModel"
+                interval={0}
+                angle={-35}
+                textAnchor="end"
+                height={72}
+                tickMargin={12}
+              />
               <YAxis allowDecimals={false} width={48} />
               <Tooltip formatter={formatTooltipValue} />
               <Legend />
@@ -1184,7 +1193,7 @@ function toError(value: unknown): Error {
 }
 
 function shortenModelName(model: string): string {
-  return model.length > 18 ? `${model.slice(0, 16)}…` : model;
+  return model.length > 14 ? `${model.slice(0, 12)}..` : model;
 }
 
 function compressSnapshots(

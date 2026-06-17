@@ -16,6 +16,7 @@ export default function App() {
         requestTimeoutMs={6000}
         pollWhenHidden={false}
         visibleModelLimit={10}
+        tableModelLimit={20}
         theme="dark"
         title="LLM7 live system status"
         subtitle="See current API health at a glance: which models are available, how quickly they respond, and how much traffic is flowing right now."
