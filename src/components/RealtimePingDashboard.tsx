@@ -11,6 +11,11 @@ const hasIssue = (m: ModelSnapshot) =>
   m.attempts > 0 &&
   (!m.routingHealthy || (m.success200 === 0 && m.errorsTotal > 0));
 
+function modelRank(model: ModelSnapshot) {
+  if (!model.attempts) return 2;
+  return hasIssue(model) ? 1 : 0;
+}
+
 function getHealth(
   latest: PingSnapshot | null,
   error: string | null,
@@ -157,10 +162,6 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
   });
   const health = getHealth(latest, error);
   const models = latest?.models ?? [];
-  // Keep the first snapshot's active models at the top without moving rows on every poll.
-  const [initial, setInitial] = useState<Set<string> | null>(null);
-  if (!initial && models.length)
-    setInitial(new Set(models.filter((m) => m.attempts).map((m) => m.model)));
   const issues = models.filter(hasIssue).length;
   const active = latest?.activeModelCount ?? 0;
   const visible = models
@@ -171,8 +172,7 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
     )
     .sort(
       (a, b) =>
-        Number(initial?.has(b.model)) - Number(initial?.has(a.model)) ||
-        a.model.localeCompare(b.model),
+        modelRank(a) - modelRank(b) || a.model.localeCompare(b.model),
     );
   const counts = { All: models.length, Active: active, Degraded: issues };
   const themeLabel = dark ? "Use light theme" : "Use dark theme";
