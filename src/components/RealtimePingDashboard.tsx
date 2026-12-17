@@ -71,7 +71,6 @@ function getHealth(
 }
 
 const icons = {
-  pulse: "M2 12h5l3-9 4 18 3-9h5",
   sun: "M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0",
   moon: "M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z",
   search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0ZM15 15l6 6",
@@ -181,7 +180,7 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
     <>
       <header>
         <div className="brand">
-          <Icon name="pulse" />
+          <img src="/llm7.png" alt="" width="44" height="44" />
           LLM7 <span>/</span> <h1>Status</h1>
         </div>
         <nav>
@@ -233,6 +232,18 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
           )}
         </aside>
       </section>
+      <div className="trends">
+        <Trend
+          title="Active requests"
+          points={history}
+          metric="activeRequestsLast60s"
+        />
+        <Trend
+          title="Availability"
+          points={history}
+          metric="averageAvailability"
+        />
+      </div>
       <section aria-label="Models">
         <div className="heading">
           <h2>Models</h2>
@@ -324,5 +335,75 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
         <a href="#root">Back to top ↑</a>
       </footer>
     </>
+  );
+}
+
+function Trend({
+  title,
+  points,
+  metric,
+}: {
+  title: string;
+  points: PingSnapshot[];
+  metric: "activeRequestsLast60s" | "averageAvailability";
+}) {
+  const percent = metric === "averageAvailability";
+  const end = points.at(-1)?.collectedAt ?? 0;
+  const start = points[0]?.collectedAt ?? end;
+  const values = points.map((point) =>
+    percent && !point.activeModelCount ? null : point[metric],
+  );
+  const value = values.at(-1);
+  const max = percent ? 1 : Math.max(1, ...values.map((v) => v ?? 0));
+  const y = (n: number) => 46 - (40 * n) / max;
+  // Draw gaps when observations are missing or the tab was backgrounded.
+  const path = points
+    .map((p, i) => {
+      const v = values[i];
+      if (v == null) return "";
+      const x =
+        300 - (296 * (end - p.collectedAt)) / Math.max(1, end - start);
+      const move =
+        values[i - 1] == null ||
+        p.collectedAt - points[i - 1].collectedAt > 5000;
+      return (move ? "M" : "L") + x + " " + y(v);
+    })
+    .join(" ");
+  const display =
+    value == null
+      ? "—"
+      : percent
+        ? (value * 100).toFixed(1) + "%"
+        : value.toLocaleString();
+  return (
+    <section className="trend">
+      <h3>{title}</h3>
+      <strong>{display}</strong>
+      <svg
+        viewBox="0 0 304 52"
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={title + " trend, " + display}
+      >
+        <path
+          d="M0 6H304 M0 26H304 M0 46H304"
+          stroke="var(--line)"
+          strokeDasharray="3 3"
+        />
+        <path
+          d={path}
+          stroke="currentColor"
+          fill="none"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        {value != null && (
+          <circle cx="300" cy={y(value)} r="3" fill="currentColor" />
+        )}
+      </svg>
+      <small>{points.length > 1 ? points[0].timeLabel : "Sampling…"}</small>
+      <small>{points.at(-1)?.timeLabel}</small>
+    </section>
   );
 }
