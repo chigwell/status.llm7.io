@@ -171,8 +171,7 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
         (filter === "All" || (filter === "Active" ? m.attempts : hasIssue(m))),
     )
     .sort(
-      (a, b) =>
-        modelRank(a) - modelRank(b) || a.model.localeCompare(b.model),
+      (a, b) => modelRank(a) - modelRank(b) || a.model.localeCompare(b.model),
     );
   const counts = { All: models.length, Active: active, Degraded: issues };
   const themeLabel = dark ? "Use light theme" : "Use dark theme";
@@ -232,6 +231,7 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
           )}
         </aside>
       </section>
+      <Totals snapshot={latest} />
       <div className="trends">
         <Trend
           title="Active requests"
@@ -338,6 +338,49 @@ export function RealtimePingDashboard({ endpoint }: { endpoint: string }) {
   );
 }
 
+const numberFormat = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 1,
+});
+
+function Totals({ snapshot }: { snapshot: PingSnapshot | null }) {
+  const format = (value?: number) =>
+    value === undefined ? "—" : numberFormat.format(value);
+
+  return (
+    <dl className="totals" aria-label="Last 60 seconds">
+      <div>
+        <dt>Active requests</dt>
+        <dd>
+          {format(snapshot?.activeRequestsLast60s)}
+          <small>Last 60 seconds</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Unique clients</dt>
+        <dd>
+          {format(snapshot?.uniqueClientsLast60s)}
+          <small>Last 60 seconds</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Total tokens</dt>
+        <dd>
+          {format(snapshot?.totalTokens)}
+          <small>Input + output</small>
+        </dd>
+      </div>
+      <div>
+        <dt>Tokens / min</dt>
+        {/* One rolling minute includes all input and output tokens. */}
+        <dd>
+          {format(snapshot?.totalTokens)}
+          <small>{format(snapshot?.tokensPerSecond)} / sec</small>
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
 function Trend({
   title,
   points,
@@ -361,8 +404,7 @@ function Trend({
     .map((p, i) => {
       const v = values[i];
       if (v == null) return "";
-      const x =
-        300 - (296 * (end - p.collectedAt)) / Math.max(1, end - start);
+      const x = 300 - (296 * (end - p.collectedAt)) / Math.max(1, end - start);
       const move =
         values[i - 1] == null ||
         p.collectedAt - points[i - 1].collectedAt > 5000;
