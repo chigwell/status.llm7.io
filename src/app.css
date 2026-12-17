@@ -1,31 +1,69 @@
-html {
-  overflow-x: hidden;
+:root {
+  color-scheme: light;
+  --bg: #fff;
+  --ink: #17201f;
+  --muted: #616c70;
+  --line: #e3e7e7;
+  --soft: #f5f7f7;
+  --accent: #087957;
+  --warning: #a35a00;
+  --bad: #be3737;
 }
-
-html,
-body,
-#root {
-  min-height: 100%;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101314;
+  --ink: #eff3f3;
+  --muted: #a1abad;
+  --line: #2c3133;
+  --soft: #1a1e20;
+  --accent: #58dbae;
+  --warning: #ffbc66;
+  --bad: #ff8989;
 }
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
 }
-
 body {
   margin: 0;
-  overflow-x: hidden;
-  background:
-    radial-gradient(circle at 20% 0%, rgba(139, 124, 255, 0.24), transparent 30rem),
-    radial-gradient(circle at 90% 10%, rgba(74, 215, 255, 0.16), transparent 28rem),
-    #050812;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    14px/1.5 -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
 }
-
-.landing-page {
-  width: min(1480px, 100%);
-  max-width: 100%;
-  margin: 0 auto;
-  padding: 40px 20px;
+main {
+  width: min(940px, 92%);
+  margin: auto;
+  padding-bottom: 36px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button,
+input,
+a {
+  color: inherit;
+  font: inherit;
+}
+button,
+a,
+summary {
+  cursor: pointer;
+}
+button,
+input {
+  background: none;
+  border: none;
+}
+a {
+  text-decoration: none;
+}
+a:hover {
+  color: var(--ink);
 }
