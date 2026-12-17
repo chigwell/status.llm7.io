@@ -370,11 +370,10 @@ function Totals({ snapshot }: { snapshot: PingSnapshot | null }) {
         </dd>
       </div>
       <div>
-        <dt>Tokens / min</dt>
-        {/* One rolling minute includes all input and output tokens. */}
+        <dt>Tokens / sec</dt>
         <dd>
-          {format(snapshot?.totalTokens)}
-          <small>{format(snapshot?.tokensPerSecond)} / sec</small>
+          {format(snapshot?.tokensPerSecond)}
+          <small>60-second average</small>
         </dd>
       </div>
     </dl>
